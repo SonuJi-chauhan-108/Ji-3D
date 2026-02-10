@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Jigar-3D | Ultimate 3D Fun Experience</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .header {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: auto;
+            text-align: center;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            animation: floatDown 0.8s ease-out;
+        }
+
+        @keyframes floatDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            margin: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+            z-index: 100;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(240, 147, 251, 0.4);
+            background: linear-gradient(135deg, #f5576c, #f093fb);
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .btn-tertiary:hover {
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+        }
+
+        .side-panel {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            pointer-events: auto;
+            z-index: 100;
+            min-width: 200px;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0);
+            }
+        }
+
+        .panel-title {
+            color: white;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-item {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95em;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .control-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .control-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+
+        .control-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .control-slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+
+        .toggle-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .left-panel {
+            position: fixed;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            pointer-events: auto;
+            z-index: 100;
+            min-width: 200px;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0);
+            }
+        }
+
+        .color-picker {
+            width: 100%;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-picker:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            pointer-events: auto;
+            z-index: 100;
+            color: white;
+            font-size: 0.9em;
+            min-width: 150px;
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .stat-item {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #4facfe;
+            animation: glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 5px rgba(79, 172, 254, 0.5); }
+            50% { text-shadow: 0 0 15px rgba(79, 172, 254, 0.8); }
+        }
+
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8), rgba(255,255,255,0));
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .info-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.15);
+            padding: 30px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: white;
+            text-align: center;
+            pointer-events: auto;
+            z-index: 1000;
+            display: none;
+            max-width: 500px;
+            animation: popIn 0.4s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .info-box h2 {
+            margin: 0 0 15px 0;
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .info-box p {
+            margin: 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(90deg);
+        }
+
+        .floating-object {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.3;
+            z-index: 1;
+            font-size: 4em;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: rgba(79, 172, 254, 0.2);
+            border-left: 4px solid #4facfe;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            pointer-events: auto;
+            z-index: 1001;
+            display: none;
+            animation: slideInNotif 0.4s ease-out;
+            max-width: 300px;
+        }
+
+        @keyframes slideInNotif {
+            from {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                top: 10px;
+                padding: 15px 25px;
+                width: 90%;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .header p {
+                font-size: 0.95em;
+            }
+
+            .side-panel,
+            .left-panel {
+                position: fixed;
+                width: 90%;
+                left: 5%;
+                right: 5%;
+                top: auto;
+                bottom: 200px;
+                transform: none;
+                max-height: 300px;
+                overflow-y: auto;
+            }
+
+            .controls {
+                bottom: 20px;
+                width: 90%;
+                left: 5%;
+                right: 5%;
+                transform: none;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 0.95em;
+            }
+
+            .stats {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                left: auto;
+                width: auto;
+            }
+        }
+
+        .loading-spinner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 2000;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5),
+                         0 0 20px rgba(102, 126, 234, 0.3),
+                         0 0 30px rgba(240, 147, 251, 0.2);
+        }
+
+        .shimmer {
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .rotate-animation {
+            animation: rotateInfinite 3s linear infinite;
+        }
+
+        @keyframes rotateInfinite {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+        }
+
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { 
+                box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(102, 126, 234, 0.8),
+                           0 0 50px rgba(240, 147, 251, 0.5);
+            }
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.3), transparent);
+            padding: 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9em;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer a:hover {
+            text-shadow: 0 0 10px rgba(79, 172, 254, 0.8);
+            color: #4facfe;
+        }
+
+        .scroll-hint {
+            position: fixed;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9em;
+            animation: bounce 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles" class="particles"></div>
+
+    <div class="floating-object" style="top: 10%; left: 10%;">🌟</div>
+    <div class="floating-object" style="top: 20%; right: 15%; animation-delay: 1s;">💫</div>
+    <div class="floating-object" style="bottom: 25%; left: 20%; animation-delay: 2s;">✨</div>
+    <div class="floating-object" style="top: 30%; right: 25%; animation-delay: 3s;">🎆</div>
+
+    <div class="header">
+        <h1>🎨 JIGAR-3D 🎨</h1>
+        <p>Ultimate 3D Interactive Animation Experience</p>
+    </div>
+
+    <div class="left-panel">
+        <div class="panel-title">🎯 Quick Controls</div>
+        
+        <div class="control-item">
+            <label class="control-label">Speed:</label>
+            <input type="range" id="speedControl" class="control-slider" min="0.1" max="5" step="0.1" value="1">
+        </div>
+
+        <div class="control-item">
+            <label class="control-label">Scale:</label>
+            <input type="range" id="scaleControl" class="control-slider" min="0.5" max="3" step="0.1" value="1">
+        </div>
+
+        <div class="control-item">
+            <label class="control-label">Object Color:</label>
+            <input type="color" id="colorControl" class="color-picker" value="#667eea">
+        </div>
+
+        <div class="control-item">
+            <button class="toggle-btn active" id="rotateToggle">Rotation: ON</button>
+        </div>
+    </div>
+
+    <div class="side-panel">
+        <div class="panel-title">🌈 Features</div>
+        
+        <div class="control-item">
+            <button class="toggle-btn" id="lightToggle">Lighting: OFF</button>
+        </div>
+
+        <div class="control-item">
+            <button class="toggle-btn" id="particlesToggle">Particles: ON</button>
+        </div>
+
+        <div class="control-item">
+            <button class="toggle-btn" id="cameraToggle">Auto Orbit: ON</button>
+        </div>
+
+        <div class="control-item">
+            <label class="control-label">Background Intensity:</label>
+            <input type="range" id="bgIntensity" class="control-slider" min="0" max="1" step="0.1" value="1">
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <span class="stat-label">FPS:</span>
+            <span class="stat-value" id="fpsCounter">60</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Objects:</span>
+            <span class="stat-value" id="objectCounter">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Rotation:</span>
+            <span class="stat-value" id="rotationCounter">0°</span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="addObjectBtn">➕ Add Object</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 Reset</button>
+        <button class="btn btn-tertiary" id="infoBtn">ℹ️ Info</button>
+    </div>
+
+    <div class="info-box" id="infoBox">
+        <button class="close-btn" onclick="closeInfo()">×</button>
+        <h2>Welcome to Jigar-3D! 🎨</h2>
+        <p>
+            Experience the magic of interactive 3D animations! 
+            Control objects, add new ones, adjust lighting, and enjoy beautiful visual effects. 
+            Use the panels on the sides to customize everything to your liking. 
+            Have unlimited fun! 🎉
+        </p>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="scroll-hint">💡 Scroll to zoom in/out</div>
+
+    <div class="footer">
+        <p>Made with ❤️ | Jigar-3D © 2024 | Interactive 3D Experience Platform</p>
+    </div>
+
+    <script>
+        // THREE.JS SETUP
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        document.body.insertBefore(renderer.domElement, document.getElementById('particles'));
+
+        camera.position.z = 6;
+        camera.position.y = 2;
+
+        // LIGHTING SETUP
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.4);
+        directionalLight.position.set(5, 10, 7);
+        directionalLight.castShadow = true;
+        scene.add(directionalLight);
+
+        const pointLight1 = new THREE.PointLight(0xff00ff, 0.3, 100);
+        pointLight1.position.set(10, 10, 10);
+        scene.add(pointLight1);
+
+        const pointLight2 = new THREE.PointLight(0x00ffff, 0.3, 100);
+        pointLight2.position.set(-10, 10, -10);
+        scene.add(pointLight2);
+
+        // VARIABLES
+        let objects = [];
+        let rotationSpeed = 1;
+        let objectScale = 1;
+        let objectColor = 0x667eea;
+        let isRotating = true;
+        let particlesEnabled = true;
+        let cameraOrbitEnabled = true;
+        let lightingEnabled = false;
+        let fpsCount = 0;
+        let lastTime = performance.now();
+        let fps = 60;
+
+        // CREATE OBJECT FUNCTION
+        function createObject() {
+            const geometries = [
+                new THREE.BoxGeometry(2, 2, 2),
+                new THREE.SphereGeometry(1.5, 32, 32),
+                new THREE.ConeGeometry(1.5, 3, 32),
+                new THREE.TorusGeometry(1.5, 0.5, 16, 100),
+                new THREE.OctahedronGeometry(1.5),
+                new THREE.TetrahedronGeometry(2),
+                new THREE.IcosahedronGeometry(1.5),
+                new THREE.CylinderGeometry(1.5, 1.5, 3, 32)
+            ];
+
+            const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+            const material = new THREE.MeshPhongMaterial({
+                color: objectColor,
+                emissive: 0x222222,
+                shininess: 100,
+                wireframe: false
+            });
+
+            const object = new THREE.Mesh(geometry, material);
+            object.position.set(
+                (Math.random() - 0.5) * 8,
+                (Math.random() - 0.5) * 8,
+                (Math.random() - 0.5) * 8
+            );
+            object.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
+            object.scale.set(objectScale, objectScale, objectScale);
+            object.castShadow = true;
+            object.receiveShadow = true;
+
+            object.userData = {
+                rotationSpeed: new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.05,
+                    (Math.random() - 0.5) * 0.05,
+                    (Math.random() - 0.5) * 0.05
+                ),
+                floatSpeed: Math.random() * 0.003 + 0.001,
+                initialY: object.position.y
+            };
+
+            scene.add(object);
+            objects.push(object);
+            updateObjectCounter();
+            showNotification(`🎉 New object added! Total: ${objects.length}`);
+        }
+
+        // CREATE PARTICLES
+        function createParticles() {
+            const particleCount = 100;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animation = `float ${3 + Math.random() * 5}s ease-in-out infinite`;
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                document.getElementById('particles').appendChild(particle);
+            }
+        }
+
+        // ANIMATION LOOP
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // UPDATE FPS
+            const currentTime = performance.now();
+            fpsCount++;
+            if (currentTime >= lastTime + 1000) {
+                fps = fpsCount;
+                document.getElementById('fpsCounter').textContent = fps;
+                fpsCount = 0;
+                lastTime = currentTime;
+            }
+
+            // ROTATE OBJECTS
+            if (isRotating) {
+                objects.forEach(obj => {
+                    obj.rotation.x += obj.userData.rotationSpeed.x * rotationSpeed;
+                    obj.rotation.y += obj.userData.rotationSpeed.y * rotationSpeed;
+                    obj.rotation.z += obj.userData.rotationSpeed.z * rotationSpeed;
+
+                    obj.position.y = obj.userData.initialY + Math.sin(currentTime * obj.userData.floatSpeed) * 0.5;
+                });
+
+                document.getElementById('rotationCounter').textContent = 
+                    (Math.floor(objects[0]?.rotation.y * 180 / Math.PI) % 360) + '°';
+            }
+
+            // CAMERA ORBIT
+            if (cameraOrbitEnabled) {
+                camera.position.x = Math.sin(currentTime * 0.0005) * 8;
+                camera.position.z = Math.cos(currentTime * 0.0005) * 8;
+                camera.lookAt(0, 0, 0);
+            }
+
+            // POINT LIGHTS ANIMATION
+            pointLight1.position.x = Math.sin(currentTime * 0.001) * 15;
+            pointLight1.position.z = Math.cos(currentTime * 0.001) * 15;
+            pointLight2.position.x = Math.cos(currentTime * 0.0008) * 15;
+            pointLight2.position.z = Math.sin(currentTime * 0.0008) * 15;
+
+            renderer.render(scene, camera);
+        }
+
+        // EVENT LISTENERS
+        document.getElementById('speedControl').addEventListener('input', (e) => {
+            rotationSpeed = parseFloat(e.target.value);
+            showNotification(`⚡ Speed: ${rotationSpeed.toFixed(1)}x`);
+        });
+
+        document.getElementById('scaleControl').addEventListener('input', (e) => {
+            objectScale = parseFloat(e.target.value);
+            objects.forEach(obj => {
+                obj.scale.set(objectScale, objectScale, objectScale);
+            });
+            showNotification(`📏 Scale: ${objectScale.toFixed(1)}x`);
+        });
+
+        document.getElementById('colorControl').addEventListener('change', (e) => {
+            objectColor = parseInt(e.target.value.substring(1), 16);
+            objects.forEach(obj => {
+                obj.material.color.setHex(objectColor);
+            });
+            showNotification(`🎨 Color changed!`);
+        });
+
+        document.getElementById('rotateToggle').addEventListener('click', function() {
+            isRotating = !isRotating;
+            this.textContent = isRotating ? 'Rotation: ON' : 'Rotation: OFF';
+            this.classList.toggle('active');
+            showNotification(isRotating ? '🔄 Rotation enabled' : '⏸️ Rotation paused');
+        });
+
+        document.getElementById('lightToggle').addEventListener('click', function() {
+            lightingEnabled = !lightingEnabled;
+            ambientLight.intensity = lightingEnabled ? 0.9 : 0.6;
+            directionalLight.intensity = lightingEnabled ? 0.8 : 0.4;
+            this.textContent = lightingEnabled ? 'Lighting: ON' : 'Lighting: OFF';
+            this.classList.toggle('active');
+            showNotification(lightingEnabled ? '💡 Lighting enhanced' : '🌙 Normal lighting');
+        });
+
+        document.getElementById('particlesToggle').addEventListener('click', function() {
+            particlesEnabled = !particlesEnabled;
+            document.getElementById('particles').style.display = particlesEnabled ? 'block' : 'none';
+            this.textContent = particlesEnabled ? 'Particles: ON' : 'Particles: OFF';
+            this.classList.toggle('active');
+            showNotification(particlesEnabled ? '✨ Particles enabled' : '🚫 Particles disabled');
+        });
+
+        document.getElementById('cameraToggle').addEventListener('click', function() {
+            cameraOrbitEnabled = !cameraOrbitEnabled;
+            this.textContent = cameraOrbitEnabled ? 'Auto Orbit: ON' : 'Auto Orbit: OFF';
+            this.classList.toggle('active');
+            showNotification(cameraOrbitEnabled ? '🌍 Orbit enabled' : '📍 Fixed view');
+        });
+
+        document.getElementById('bgIntensity').addEventListener('input', (e) => {
+            const intensity = parseFloat(e.target.value);
+            renderer.domElement.style.opacity = intensity;
+            showNotification(`🎨 Background: ${Math.floor(intensity * 100)}%`);
+        });
+
+        document.getElementById('addObjectBtn').addEventListener('click', () => {
+            if (objects.length < 20) {
+                createObject();
+            } else {
+                showNotification('⚠️ Maximum objects reached!');
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            objects.forEach(obj => scene.remove(obj));
+            objects = [];
+            rotationSpeed = 1;
+            objectScale = 1;
+            document.getElementById('speedControl').value = 1;
+            document.getElementById('scaleControl').value = 1;
+            updateObjectCounter();
+            createObject();
+            showNotification('🔄 Scene reset!');
+        });
+
+        document.getElementById('infoBtn').addEventListener('click', () => {
+            document.getElementById('infoBox').style.display = 'block';
+        });
+
+        function closeInfo() {
+            document.getElementById('infoBox').style.display = 'none';
+        }
+
+        // NOTIFICATION SYSTEM
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.style.display = 'block';
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 3000);
+        }
+
+        // UPDATE OBJECT COUNTER
+        function updateObjectCounter() {
+            document.getElementById('objectCounter').textContent = objects.length;
+        }
+
+        // MOUSE WHEEL ZOOM
+        window.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomSpeed = 0.1;
+            if (e.deltaY > 0) {
+                camera.position.z += zoomSpeed;
+            } else {
+                camera.position.z -= zoomSpeed;
+            }
+            camera.position.z = Math.max(2, Math.min(20, camera.position.z));
+        }, { passive: false });
+
+        // WINDOW RESIZE
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // MOUSE MOVE FOR INTERACTIVE CAMERA
+        document.addEventListener('mousemove', (e) => {
+            if (!cameraOrbitEnabled) {
+                const x = (e.clientX / window.innerWidth) * 2 - 1;
+                const y = -(e.clientY / window.innerHeight) * 2 + 1;
+                camera.position.x = x * 3;
+                camera.position.y = y * 3;
+                camera.lookAt(0, 0, 0);
+            }
+        });
+
+        // KEYBOARD CONTROLS
+        document.addEventListener('keydown', (e) => {
+            switch(e.key.toLowerCase()) {
+                case 'r':
+                    document.getElementById('resetBtn').click();
+                    break;
+                case 'a':
+                    document.getElementById('addObjectBtn').click();
+                    break;
+                case ' ':
+                    document.getElementById('rotateToggle').click();
+                    break;
+                case 'i':
+                    document.getElementById('infoBtn').click();
+                    break;
+            }
+        });
+
+        // TOUCH CONTROLS FOR MOBILE
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            const touchEndY = e.touches[0].clientY;
+            const diff = touchStartY - touchEndY;
+            camera.position.z += diff * 0.01;
+            camera.position.z = Math.max(2, Math.min(20, camera.position.z));
+            touchStartY = touchEndY;
+        }, { passive: false });
+
+        // INITIALIZATION
+        createParticles();
+        createObject();
+        animate();
+
+        // CONSOLE EASTER EGG
+        console.log('%c🎨 Welcome to Jigar-3D! 🎨', 'font-size: 20px; color: #667eea; font-weight: bold;');
+        console.log('%cEnjoy the interactive 3D experience!', 'font-size: 14px; color: #764ba2;');
+        console.log('Keyboard shortcuts: R (Reset), A (Add Object), Space (Toggle Rotation), I (Info)');
+    </script>
+</body>
+</html>
